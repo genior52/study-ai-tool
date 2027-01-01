@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow | AI Study Planner</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  background: #f5f7fb;
+  color: #202b40;
+  min-height: 100vh;
+}
+
+header {
+  background: white;
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e8ebf1;
+}
+
+.logo { font-size: 23px; font-weight: 800; color: #5368dc; }
+.logo span { color: #202b40; }
+
+.container {
+  max-width: 1100px;
+  margin: 45px auto;
+  padding: 0 22px;
+}
+
+.welcome { margin-bottom: 28px; }
+.welcome h1 { font-size: 32px; margin-bottom: 8px; }
+.welcome p { color: #7b8495; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat, .panel {
+  background: white;
+  border: 1px solid #e9edf3;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.stat p { color: #858da0; font-size: 14px; }
+.stat h2 { font-size: 29px; margin-top: 9px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 22px;
+}
+
+.panel h2 { font-size: 19px; margin-bottom: 20px; }
+
+input, select {
+  padding: 12px;
+  border: 1px solid #dce1ea;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 14px;
+  background: white;
+  color: #202b40;
+}
+
+.form { display: grid; gap: 10px; }
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #5368dc;
+  color: white;
+  font-weight: 600;
+}
+
+button:hover { background: #4054c5; }
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.task:last-child { border-bottom: none; }
+.task-info { min-width: 0; }
+.task-info strong { display: block; margin-bottom: 5px; }
+.task-info small { color: #858da0; }
+
+.task.done strong {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.task-actions { display: flex; gap: 6px; }
+.task-actions button { padding: 8px; font-size: 12px; }
+
+.complete { background: #e5f5ed; color: #25845b; }
+.delete { background: #fff0f0; color: #d64b4b; }
+
+.priority {
+  display: inline-block;
+  font-size: 11px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  margin-top: 5px;
+  background: #f0f1ff;
+  color: #5368dc;
+}
+
+.progress {
+  height: 10px;
+  background: #edf0f5;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+
+.bar {
+  height: 100%;
+  width: 0%;
+  background: #5368dc;
+  transition: width .3s;
+}
+
+.tip {
+  background: #f0f2ff;
+  border-radius: 10px;
+  padding: 16px;
+  color: #5368dc;
+  line-height: 1.6;
+  margin-top: 20px;
+}
+
+.empty { color: #929aaa; padding: 15px 0; }
+
+footer {
+  text-align: center;
+  color: #929aaa;
+  padding: 40px;
+  font-size: 13px;
+}
+
+@media(max-width: 700px) {
+  .layout { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+  .welcome h1 { font-size: 26px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Study<span>Flow.</span></div>
+  <div>📚 Your learning space</div>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <h1>Welcome to StudyFlow 👋</h1>
+    <p>Organize your assignments. Plan your learning. Stay on track.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <p>Total assignments</p>
+      <h2 id="total">0</h2>
+    </div>
+    <div class="stat">
+      <p>Completed</p>
+      <h2 id="completed">0</h2>
+    </div>
+    <div class="stat">
+      <p>Remaining</p>
+      <h2 id="remaining">0</h2>
+    </div>
+  </section>
+
+  <section class="layout">
+
+    <div class="panel">
+      <h2>My Assignments</h2>
+
+      <form class="form" id="taskForm">
+        <input id="taskName" placeholder="Assignment name..." required>
+
+        <input id="subject" placeholder="Subject (e.g. Physics)" required>
+
+        <input id="deadline" type="date" required>
+
+        <select id="priority">
+          <option value="Normal">Normal priority</option>
+          <option value="High">High priority</option>
+          <option value="Low">Low priority</option>
+        </select>
+
+        <button type="submit">+ Add Assignment</button>
+      </form>
+
+      <div style="margin-top:25px">
+        <h2>Assignment List</h2>
+        <div id="taskList">
+          <p class="empty">No assignments yet. Add your first one!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Study Progress</h2>
+      <p id="progressText">0% completed</p>
+
+      <div class="progress">
+        <div class="bar" id="progressBar"></div>
+      </div>
+
+      <p style="color:#858da0;font-size:13px">
+        Keep making progress, one assignment at a time.
+      </p>
+
+      <div class="tip">
+        <strong>💡 Study tip</strong>
+        <p id="tipText">Break large assignments into smaller tasks to make studying more manageable.</p>
+        <button style="margin-top:12px" onclick="newTip()">New Study Tip</button>
+      </div>
+
+      <div class="tip" style="background:#f7f8fb;color:#5368dc">
+        <strong>🚀 Coming soon</strong>
+        <p>AI-powered study recommendations, personalized schedules, and smart assignment organization.</p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  StudyFlow © 2026 | Built to make learning easier.
+</footer>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("studyflow_tasks") || "[]");
+
+const tips = [
+  "Break large assignments into smaller tasks.",
+  "Try studying one subject at a time.",
+  "Review your notes regularly instead of cramming.",
+  "Take short breaks between focused study sessions.",
+  "Start with an assignment that has an approaching deadline."
+];
+
+function save() {
+  localStorage.setItem("studyflow_tasks", JSON.stringify(tasks));
+}
+
+function render() {
+  const list = document.getElementById("taskList");
+  const completed = tasks.filter(t => t.done).length;
+  const total = tasks.length;
+  const percent = total ? Math.round(completed / total * 100) : 0;
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("completed").textContent = completed;
+  document.getElementById("remaining").textContent = total - completed;
+  document.getElementById("progressText").textContent = percent + "% completed";
+  document.getElementById("progressBar").style.width = percent + "%";
+
+  list.innerHTML = "";
+
+  if (!total) {
+    list.innerHTML = '<p class="empty">No assignments yet. Add your first one!</p>';
+    return;
+  }
+
+  tasks.forEach(task => {
+    const div = document.createElement("div");
+    div.className = "task" + (task.done ? " done" : "");
+
+    const info = document.createElement("div");
+    info.className = "task-info";
+
+    const name = document.createElement("strong");
+    name.textContent = task.name;
+
+    const details = document.createElement("small");
+    details.textContent = task.subject + " • Due: " + task.deadline;
+
+    const priority = document.createElement("span");
+    priority.className = "priority";
+    priority.textContent = task.priority + " priority";
+
+    info.append(name, details, document.createElement("br"), priority);
+
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
+
+    const completeBtn = document.createElement("button");
+    completeBtn.className = "complete";
+    completeBtn.textContent = task.done ? "Undo" : "Done";
+    completeBtn.onclick = () => {
+      task.done = !task.done;
+      save();
+      render();
+    };
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.onclick = () => {
+      tasks = tasks.filter(t => t.id !== task.id);
+      save();
+      render();
+    };
+
+    actions.append(completeBtn, deleteBtn);
+    div.append(info, actions);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById("taskForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  tasks.push({
+    id: Date.now(),
+    name: document.getElementById("taskName").value.trim(),
+    subject: document.getElementById("subject").value.trim(),
+    deadline: document.getElementById("deadline").value,
+    priority: document.getElementById("priority").value,
+    done: false
+  });
+
+  save();
+  render();
+  e.target.reset();
+});
+
+function newTip() {
+  const tip = tips[Math.floor(Math.random() * tips.length)];
+  document.getElementById("tipText").textContent = tip;
+}
+
+render();
+</script>
+
+</body>
+</html>
